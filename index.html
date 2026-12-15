@@ -376,32 +376,6 @@
               <div id="charSequenceTabs" class="flex flex-wrap gap-1.5"></div>
             </div>
           </div>
-
-          <!-- Pemilih 3 Mode Menulis -->
-          <div class="theme-card rounded-2xl p-4 shadow-sm space-y-2">
-            <p id="lblWritingModeTitle" class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Mode Latihan Menulis</p>
-            <button id="modeBtn-guide" onclick="setWritingMode('guide')" class="mode-select-btn w-full p-3 rounded-xl border text-left flex items-center justify-between transition-all">
-              <div>
-                <div id="modeGuideTitle" class="text-xs sm:text-sm font-bold">🎯 Panduan Bertahap</div>
-                <div id="modeGuideDesc" class="text-[11px]" style="color: var(--text-muted);">Yellow Guide (#F5B82E) + Panah Arah Halus (#EF4444)</div>
-              </div>
-              <span class="text-xs font-bold text-emerald-600">✓</span>
-            </button>
-            <button id="modeBtn-recall" onclick="setWritingMode('recall')" class="mode-select-btn w-full p-3 rounded-xl border text-left flex items-center justify-between transition-all">
-              <div>
-                <div id="modeRecallTitle" class="text-xs sm:text-sm font-bold">🧠 Ujian Ingatan</div>
-                <div id="modeRecallDesc" class="text-[11px]" style="color: var(--text-muted);">Tanpa bayangan huruf untuk menguji hafalan</div>
-              </div>
-              <span class="text-xs font-bold text-emerald-600">✓</span>
-            </button>
-            <button id="modeBtn-free" onclick="setWritingMode('free')" class="mode-select-btn w-full p-3 rounded-xl border text-left flex items-center justify-between transition-all">
-              <div>
-                <div id="modeFreeTitle" class="text-xs sm:text-sm font-bold">✍️ Tulis Bebas</div>
-                <div id="modeFreeDesc" class="text-[11px]" style="color: var(--text-muted);">Menjiplak bebas di atas siluet kaligrafi</div>
-              </div>
-              <span class="text-xs font-bold text-emerald-600">✓</span>
-            </button>
-          </div>
         </div>
 
         <!-- Kolom Kanan (7 Kolom): Kanvas Tianzige 340x340 -->
@@ -419,6 +393,13 @@
           <div class="w-full max-w-[380px] flex items-center justify-between mb-2 px-1">
             <span id="strokeProgressLabel" class="text-xs font-bold text-emerald-600">Goresan 1 / 10</span>
             <span id="vectorSourceBadge" class="text-[11px] font-medium" style="color: var(--text-muted);">Kaligrafi Vektor Aktif</span>
+          </div>
+
+          <!-- Tab Mode Menulis -->
+          <div class="w-full max-w-[380px] grid grid-cols-3 gap-1 p-1 mb-2 rounded-xl border theme-subtle" role="tablist" aria-label="Mode Latihan Menulis">
+            <button id="modeBtn-guide" type="button" role="tab" onclick="setWritingMode('guide')" class="py-1.5 px-1 rounded-lg text-xs font-bold transition-all">🎯 Guide</button>
+            <button id="modeBtn-recall" type="button" role="tab" onclick="setWritingMode('recall')" class="py-1.5 px-1 rounded-lg text-xs font-bold transition-all">🧠 Memory</button>
+            <button id="modeBtn-free" type="button" role="tab" onclick="setWritingMode('free')" class="py-1.5 px-1 rounded-lg text-xs font-bold transition-all">✍️ Freehand</button>
           </div>
 
           <!-- Kotak Kanvas Tianzige 340x340 -->
@@ -1881,13 +1862,6 @@
         audioNormal: "Suara (1.0x)",
         audioSlow: "Lambat (0.65x)",
         charSeq: "Urutan Karakter Ditulis:",
-        modeTitle: "Mode Latihan Menulis",
-        modeGuideTitle: "🎯 Panduan Bertahap",
-        modeGuideDesc: "Yellow Guide (#F5B82E) + Panah Arah Halus (#EF4444)",
-        modeRecallTitle: "🧠 Ujian Ingatan",
-        modeRecallDesc: "Tanpa bayangan huruf untuk menguji hafalan",
-        modeFreeTitle: "✍️ Tulis Bebas",
-        modeFreeDesc: "Menjiplak bebas di atas siluet kaligrafi",
         touchReady: "Siap menulis · Sentuh papan",
         touchDrawing: "Menggambar goresan...",
         btnAnim: "Lihat Urutan",
@@ -1947,13 +1921,6 @@
         audioNormal: "Audio (1.0x)",
         audioSlow: "Slow (0.65x)",
         charSeq: "Character Sequence:",
-        modeTitle: "Writing Practice Mode",
-        modeGuideTitle: "🎯 Step-by-Step Guide",
-        modeGuideDesc: "Yellow Guide (#F5B82E) + Smooth Direction Arrows (#EF4444)",
-        modeRecallTitle: "🧠 Memory Recall",
-        modeRecallDesc: "No character outline to test your memory",
-        modeFreeTitle: "✍️ Freehand Tracing",
-        modeFreeDesc: "Trace freely over the calligraphic silhouette",
         touchReady: "Ready to write · Touch board",
         touchDrawing: "Drawing stroke...",
         btnAnim: "Stroke Order",
@@ -3233,16 +3200,10 @@
       rawUserStrokes = [];
       ["guide", "recall", "free"].forEach(m => {
         const btn = document.getElementById(`modeBtn-${m}`);
-        const check = btn.querySelector("span:last-child");
-        if (m === mode) {
-          btn.style.borderColor = "#059669";
-          btn.style.backgroundColor = "var(--accent-emerald-bg)";
-          check.classList.remove("opacity-0");
-        } else {
-          btn.style.borderColor = "var(--border-color)";
-          btn.style.backgroundColor = "transparent";
-          check.classList.add("opacity-0");
-        }
+        const active = m === mode;
+        btn.style.backgroundColor = active ? "#059669" : "transparent";
+        btn.style.color = active ? "#FFFFFF" : "var(--text-muted)";
+        btn.setAttribute("aria-selected", String(active));
       });
       redrawAllCanvases();
     }
@@ -3526,13 +3487,6 @@
       document.getElementById("btnAudioNormalText").textContent = t.audioNormal;
       document.getElementById("btnAudioSlowText").textContent = t.audioSlow;
       document.getElementById("lblCharSequence").textContent = t.charSeq;
-      document.getElementById("lblWritingModeTitle").textContent = t.modeTitle;
-      document.getElementById("modeGuideTitle").textContent = t.modeGuideTitle;
-      document.getElementById("modeGuideDesc").textContent = t.modeGuideDesc;
-      document.getElementById("modeRecallTitle").textContent = t.modeRecallTitle;
-      document.getElementById("modeRecallDesc").textContent = t.modeRecallDesc;
-      document.getElementById("modeFreeTitle").textContent = t.modeFreeTitle;
-      document.getElementById("modeFreeDesc").textContent = t.modeFreeDesc;
       document.getElementById("touchStatusText").textContent = t.touchReady;
       document.getElementById("btnAnimText").textContent = t.btnAnim;
       document.getElementById("btnUndoText").textContent = t.btnUndo;
